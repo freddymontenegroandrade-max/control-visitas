@@ -187,6 +187,12 @@ pre{background:var(--zone);padding:14px;border-radius:10px;font-size:13px}
 <li>En <b>Registro</b> se descarga el TXT para Excel.</li>
 </ol>
 <p class="hint">Los datos se guardan en este teléfono. El registro oficial es el del teléfono de la caseta.</p>
+<details style="margin-top:16px"><summary>Reiniciar este dispositivo</summary>
+<p class="hint">Borra todo lo de este dispositivo: llaves, casas, credencial, pases y registro. Úsalo si lo ligaste a la privada equivocada o para restaurar un respaldo. No se puede deshacer.</p>
+<label for="rPin">PIN de Admin o de supervisor (si hay alguno)</label><input id="rPin" type="password" inputmode="numeric" autocomplete="off">
+<label for="rConf">Escribe BORRAR para confirmar</label><input id="rConf" autocomplete="off">
+<div class="btns"><button class="b s" id="bReset" type="button">Reiniciar dispositivo</button></div>
+</details>
 </div>
 </div>
 </section>
@@ -535,6 +541,14 @@ function paintCfg(){
   const hasSup=!!load(K.sup,null);$('supNew').hidden=hasSup;$('supOk').hidden=!hasSup;
 }
 $('fAju').addEventListener('submit',e=>{e.preventDefault();cfg.guard=clean($('aGuard').value);save(K.cfg,cfg);toast('Ajustes guardados')});
+$('bReset').addEventListener('click',async()=>{
+  if($('rConf').value.trim().toUpperCase()!=='BORRAR'){toast('Escribe BORRAR para confirmar');return}
+  if(log.length>exp.n){toast('Primero descarga el TXT: hay movimientos sin respaldar');return}
+  const pins=[load(K.pin,null),load(K.sup,null)].filter(Boolean);
+  if(pins.length&&!pins.includes(await sha($('rPin').value.trim()))){toast('PIN incorrecto');return}
+  try{Object.values(K).forEach(k=>localStorage.removeItem(k))}catch(e){}
+  location.reload();
+});
 $('bSup').addEventListener('click',async()=>{const v=$('sPin').value.trim();if(!/^\d{4,8}$/.test(v)){toast('El PIN debe tener de 4 a 8 números');return}save(K.sup,await sha(v));$('sPin').value='';paintCfg();toast('PIN de supervisor creado')});
 
 /* ===== administración ===== */
